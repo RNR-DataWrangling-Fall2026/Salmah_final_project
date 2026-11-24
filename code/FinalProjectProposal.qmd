@@ -67,23 +67,25 @@ Note: Your data set does not need to be ecological in nature if you have another
 
 1.  I plan to use data on the feeding ecology of Buraiga chimpanzee community in Kibale National Park Uganda. This data was collected between September 2021 and August 2023. We used 15-minute scan sampling, to collect data on the date, time, party composition, GPS locations, age groups present, feeding bouts, type of food consumed, species of food consumed, resting bouts, travel bouts and notes about that day. This data is contained in one dataframe with 10,250 rows and 24 columns saved as a comma-delimited values (csv).
 
-2.   The data needs a substantial amount of cleaning
+2.  The data needs a substantial amount of cleaning
 
-    There many blank cells that need to be filled in with NAs and other appropriate missing values .
+```         
+There many blank cells that need to be filled in with NAs and other appropriate missing values .
 
-    The first few hundred rows will be deleted from the final data set to be used, as there is so much missing information for them to be useful (we had not identified the chimpanzees yet).
+The first few hundred rows will be deleted from the final data set to be used, as there is so much missing information for them to be useful (we had not identified the chimpanzees yet).
 
-    Some of the variables or column names require renaming.
+Some of the variables or column names require renaming.
 
-    There are way to many rows than are useful, therefore, some rows will be merged, others deleted and the data frame pivoted into a longer format.
+There are way to many rows than are useful, therefore, some rows will be merged, others deleted and the data frame pivoted into a longer format.
 
-    The column containing species names has a number of misspelled scientific names and these will have to be corrected.
+The column containing species names has a number of misspelled scientific names and these will have to be corrected.
 
-    I am thinking of adding a column of genus and species as separate columns to analyze how many species and genera to which the foods belonged.
+I am thinking of adding a column of genus and species as separate columns to analyze how many species and genera to which the foods belonged.
 
-    Converting the date and time variables into date and time objects because this is scan sampling and the time is useful for analysis.
+Converting the date and time variables into date and time objects because this is scan sampling and the time is useful for analysis.
 
-    These are the issues immediately recognizable from examining the data set, however, i am sure there will be more issues that may come up during the data wrangling process, and these will be solved as we go.
+These are the issues immediately recognizable from examining the data set, however, i am sure there will be more issues that may come up during the data wrangling process, and these will be solved as we go.
+```
 
 3.  The data contains a location variable in which entries have two different coordinate reference systems, Lat-Long and UTM, all of the location will be converted to Lat-long using a specified coordinate reference system.
 

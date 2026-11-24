@@ -1,0 +1,21 @@
+---
+title: "Thyroid hormone analysis"
+author: "Salmah"
+format: html
+editor: visual
+---
+
+## This document contains all the Thyroid Hormone analysis  for th rest of the semester 
+
+Loading the necessary packages
+
+```{r}
+library(tidyverse)
+
+```
+
+Read in the data fpr an initial look at the issues with the data
+
+```{r}
+T3_data <- read_csv("../data/Ngogo_T3_Data.csv")
+```
