@@ -17,5 +17,13 @@ library(tidyverse)
 Read in the data fpr an initial look at the issues with the data
 
 ```{r}
+
 T3_data <- read_csv("../data/Ngogo_T3_Data.csv")
+view(T3_data)
+str(T3_data)
+
+#urn the no vaues in he swelling into na
+#create a boxcox column in a mutate 
+#add most of the using mutate
+#use a for loop to standarzie
 ```
