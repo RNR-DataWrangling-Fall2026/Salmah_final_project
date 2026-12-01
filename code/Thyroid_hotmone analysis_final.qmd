@@ -5,7 +5,7 @@ format: html
 editor: visual
 ---
 
-## This document contains all the Thyroid Hormone analysis  for th rest of the semester 
+## This document contains all the Thyroid Hormone analysis for th rest of the semester
 
 Loading the necessary packages
 
@@ -22,8 +22,45 @@ T3_data <- read_csv("../data/Ngogo_T3_Data.csv")
 view(T3_data)
 str(T3_data)
 
-#urn the no vaues in he swelling into na
+#turn the no vaues in he swelling into na
 #create a boxcox column in a mutate 
 #add most of the using mutate
 #use a for loop to standarzie
+#convert the birthdate and date as date objects
+#remame some columns 
+#split the female and male tables after doing all the tasks
+#make ggplot for male and females variables 
+#make the model figures and predicted for the diffrent models 
+#Mmake a table of the model results to use in my publication
+```
+
+Doing math with variable
+
+First rename some of the variables
+
+```{r}
+T3_data <- T3_data |>
+    rename("Collection_date" = Date,
+         "Max_temp_c" = TempMax,
+         "Min_temp_c" = TempMin,
+         "Rain_mm" = Rain,
+         "Collector_name" = Collector,
+         "Swelling_size" = Swelling,
+         "Age_group" = Age.Group,
+         "Cortisol_SG" = CortisolSG,
+         "Cpeptide_SG" = CpepSG,
+         ) 
+  
+T3_data
+```
+
+Adding columns to the data
+
+```{r}
+T3_data <- T3_data |> 
+  mutate(Collection_date = as.Date(Collection_date),
+         Birthdate = as.Date(Birthdate))
+
+
+
 ```

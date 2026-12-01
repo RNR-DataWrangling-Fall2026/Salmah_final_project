@@ -27,7 +27,7 @@ T3_data<-tibble::as_tibble(T3_data)
 
 #Reformat time variables (but chron is not working)
 T3_data$time<-chron(times = T3_data$Time,format="h:m:s")
-T3_data$date1<-chron(dates = T3_data$Date, format="m/d/y")
+T3_data$date1<-chron(dates = T3_data$Date, format="m/d/y")#adding a date 1 column
 
 #Using posix to reformat the time 
 #T3_data$time <- as.POSIXct(T3_data$Time, format = "%H:%M:%S")
