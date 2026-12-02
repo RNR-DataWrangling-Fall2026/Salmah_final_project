@@ -173,17 +173,19 @@ Femalebuildmer_lmm1 <- buildmer(T3_transformed~ Age_z*Swelling +
                                   CosJulianDate_z +
                                   sinJulianDate_z +
                                   CortisolSG_z +
-                                  CreaResidSt_z + (1|id), data = T3_data_female)
+                                  CreaResidSt_z + (1|id), data = T3_data_females)
 
 summary(Femalebuildmer_lmm1@model)
 
-#Now the female model with swelling included
+#Now the female model with swelling_score inlcuded included
 female_lmm1 <- lmer(T3_transformed ~ CreaResidSt_z + CpepSG_z + 
-                      Age_z + Swelling + CortisolSG_z + time_z + (1|id) , data = T3_female2)
+                    Age_z + Swelling + CortisolSG_z + time_z + (1|id), 
+                    data = T3_female2)
 summary(female_lmm1)
 vif(female_lmm1)
 
-#Select model
+
+#Selecting another males model
 Male_model_selection <- buildmer(T3_transformed ~ Age_z + CreaResidSt_z +
                                    CortisolSG_z + 
                                    CpepSG_z +
@@ -191,14 +193,15 @@ Male_model_selection <- buildmer(T3_transformed ~ Age_z + CreaResidSt_z +
                                    sinJulianDate_z +
                                    time_z +
                                    TempMin_z +
-                                   TempMax_z + (1|id), data = T3_male)
+                                   TempMax_z + (1|id), data = T3_data_males)
 
 summary(Male_model_selection@model)
 
 
 #Male model
 Male_lmm1 <- lmer(T3_transformed ~ cosJulianDate_z + TempMax_z + 
-                    time_z + CreaResidSt_z + CortisolSG_z + (1|id), data = T3_male)
+                  time_z + CreaResidSt_z + CortisolSG_z + (1|id), 
+                  data = T3_data_males)
 
 
 summary(Male_lmm1)
@@ -207,7 +210,8 @@ vif(Male_lmm1) #these also look good
 
 
 #restricted female model at the age maximum age 54 
-Female_restrict <- filter(T3_female2, Age < 55)
+Female_restrict <- T3_data_females |> 
+  filter(T3_data_females, Age < 55)
 View(Female_restrict)
 
 #remove the no value in the female restrict data set
@@ -215,13 +219,14 @@ Female_restrict <- filter(Female_restrict, Swelling != "No Value")
 
 #Model with restricted age. There is no difference in the two models (Age does not affect the model so much )
 female_lmm2 <- lmer(T3_transformed ~ CreaResidSt_z + CpepSG_z + 
-                      Age_z + Swelling + CortisolSG_z + time_z + (1|id) , data = Female_restrict)
+                      Age_z + Swelling_score + CortisolSG_z + time_z + (1|id) , data = Female_restrict)
 summary(female_lmm2)
+
 
 vif(female_lmm2)#female vifs look good
 
 
-#MODEL WITH TUMESCENCE WITH THE MALE MODEL 
+#MODEL WITH TUMESCENCE WITH THE MALE MODEL (when cycling females are present)
 #convert TUMFEM to factor 
 T3_data$FullTumAdultFem <- as.factor(T3_data$FullTumAdultFem)
 
@@ -232,8 +237,8 @@ Male_model_withTUM <- buildmer(T3_transformed ~ Age_z + CreaResidSt_z +
                                  sinJulianDate_z +
                                  time_z +
                                  TempMin_z +
-                                 FullTumAdultFem +
-                                 TempMax_z + (1|id), data = T3_male)
+                                 Full_Tumescent_female +
+                                 TempMax_z + (1|id), data = T3_data_males)
 
 summary(Male_model_withTUM@model)
 
@@ -243,7 +248,7 @@ Male_lmm2 <- lmer(T3_transformed ~ cosJulianDate_z + TempMax_z +
                     time_z + 
                     CreaResidSt_z + 
                     CortisolSG_z + 
-                    sinJulianDate_z + (1|id), data = T3_male)
+                    sinJulianDate_z + (1|id), data = T3_data_males)
 
 summary(Male_lmm2)
 vif(Male_lmm2)
@@ -257,10 +262,33 @@ plotting some of the graphs of relationships of T3 and other variables
 #Using na_if statement to remove to replace "No value" with NA (Week 12) 
 
 T3_data_females <- T3_data_females |>
-  mutate(Swelling_score = na_if(Swelling_score, "No value"))
-  
+  mutate(
+    Swelling_score = if_else(
+      Swelling_score == "No Value",
+      NA_character_,
+      Swelling_score))
+
+T3_data_females |>
+  filter(!is.na(Swelling_score)) |> 
+  ggplot(aes(x = Swelling_score, y = T3_transformed)) +
+  geom_boxplot() +
+  labs(x = "Swelling score",
+       y = "Transformed T3",
+       title = "T3 levels across female with diffrent swelling scores") +
+  theme_classic()
+
+#plotting the relationship between age and T3 in females
 
 T3_data_females |> 
-ggplot(aes(x = Swelling_score, y = T3_tranformed)) +
-  geom_boxplot()
+  ggplot(aes(x = Age_z, y = T3_transformed)) +
+  geom_point() +
+  geom_smooth(method = "loess", size = 1.2, color = "red") +
+  labs(
+    x = "Standardized age (z-score)",
+    y = "Transformed urinary TT3 concentration",
+    title = "Relationship between age and urinary TT3 in female chimpanzees"
+  ) +
+  theme_classic()
+
+unique(T3_data_females$Swelling_score)
 ```
