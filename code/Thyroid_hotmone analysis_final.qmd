@@ -290,7 +290,7 @@ T3_data_females |>
   ) +
   theme_classic()
 
-#Male PLOT
+#Male Plot
 T3_data_males |> 
   ggplot(aes(x = Age_z, y = T3_transformed)) +
   geom_point() +
