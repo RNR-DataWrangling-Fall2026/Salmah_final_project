@@ -17,50 +17,119 @@ library(tidyverse)
 Read in the data fpr an initial look at the issues with the data
 
 ```{r}
-
+#reading in the data
 T3_data <- read_csv("../data/Ngogo_T3_Data.csv")
 view(T3_data)
-str(T3_data)
 
-#turn the no vaues in he swelling into na
+#converting data into a tibble
+T3_data <- T3_data |> 
+  as_tibble()
+
+#urn the no vaues in he swelling into na
 #create a boxcox column in a mutate 
 #add most of the using mutate
 #use a for loop to standarzie
-#convert the birthdate and date as date objects
-#remame some columns 
-#split the female and male tables after doing all the tasks
-#make ggplot for male and females variables 
-#make the model figures and predicted for the diffrent models 
-#Mmake a table of the model results to use in my publication
 ```
 
-Doing math with variable
+```{r}
+#Renaming the variables in the data frame
+names(T3_data)
 
-First rename some of the variables
+T3_data <- T3_data |> 
+  rename("collection_date" = Date,
+         "Rain_mm" = Rain, 
+         "Swelling_score" = Swelling,
+         "Sample_SG" = SGsample,
+         "Birth_date"= Birthdate,
+         "Full_Tumescent_female" = FullTumAdultFem)
+
+#Converting date columns into date and birthdate into date objects and adding Sin and Cos Julina dates 
+ T3_data <- T3_data |> 
+  mutate(collection_date = mdy(collection_date),
+         Birth_date = mdy(Birth_date)) |> 
+  mutate(JulianDate = as.numeric(format(collection_date, "%j")),
+    sinJulianDate = sin((JulianDate/365.25)*2*pi),
+    cosJulianDate = cos((JulianDate/365.25)*2*pi))
+
+
+
+```
+
+Calculating and standardazing the creatinine variables with
 
 ```{r}
+#filtering the creatinine values that are less that 0.01 and adding a boxcoz tranformed column to the data frame
+T3_data <- T3_data |> 
+  filter (Crea.ug.ul > 0.01) |> 
+  mutate(Crea_BoxCox = (Crea.ug.ul^0.25)/0.25,
+         Sample_SG2 = Sample_SG^2)
+
+#FITTING CREATININE CORRECTION MODEL BEFORE ADDING TO THE DATAFRAME
+Crea_lm1 <- lm(Crea_BoxCox ~ 0 + Sample_SG + Sample_SG2,
+              data = T3_data)
+
+summary(Crea_lm1)
+
+#Extracting and standardizing the residuals
 T3_data <- T3_data |>
-    rename("Collection_date" = Date,
-         "Max_temp_c" = TempMax,
-         "Min_temp_c" = TempMin,
-         "Rain_mm" = Rain,
-         "Collector_name" = Collector,
-         "Swelling_size" = Swelling,
-         "Age_group" = Age.Group,
-         "Cortisol_SG" = CortisolSG,
-         "Cpeptide_SG" = CpepSG,
-         ) 
+  mutate(CreaResid = resid(Crea_lm1),
+         CreaResidSt = (CreaResid - mean(CreaResid))/sd(CreaResid))
+```
+
+Power transforming the T3 variable so that it can be used in a model. I use functions from package "car" and "dplyr" to power transfrom the T3 varaibek and then
+
+```{r}
+# POWER TRANSFORM T3
+
+powerTransform(T3_data$T3SG, family = "bcPower")
+
+# Estimated Box-Cox power = -0.1332956
+
+
+# Converting id and sex to factors and transforming T3
+T3_data <- T3_data |>
+  mutate(id = as.factor(id),
+         Sex = as.factor(Sex),
+         T3_transformed = (T3SG^-0.1332956)/-0.1332956)
+```
+
+Standardizing predictors using a for loop. To use the variables, they have to be standardized before they can be used in a model. In my previous script i did this using base and in 8 lines of code. I am using knowledge from weeks 12 and 13 to execute the code. This code also uses some regets from week 8
+
+```{r}
+#Using a for loop to standardize predictors aall at once
+names(T3_data)
+
+for (i in c("Age", "CpepSG", "CortisolSG",
+            "TempMin", "TempMax", "cosJulianDate", "sinJulianDate", "Time")) {
   
+  T3_data[[paste0(i, "_z")]] <- as.numeric(scale(T3_data[[i]]))
+}
+
 T3_data
 ```
 
-Adding columns to the data
+Selecting the final required varaiables to use in the linear models
 
 ```{r}
-T3_data <- T3_data |> 
-  mutate(Collection_date = as.Date(Collection_date),
-         Birthdate = as.Date(Birthdate))
+#selecting the standardized variabels for the combined data
+T3_data_select <- T3_data |> 
+  select("id","Time_z", "Age.Group" , "TempMin_z","TempMax_z", 
+         "Rain_mm","Sex" , "Swelling_score", "Birth_date", "Age_z", 
+         "T3_transformed", "CpepSG_z","CortisolSG_z", "cosJulianDate_z",
+         "sinJulianDate_z", "Swelling_score","Full_Tumescent_female", "CreaResidSt")
 
 
+#separating male and female observations for different models 
+```
 
+Filtering male from female data for separate modelling. In my data analysis, i stratify the data into male and females to explore whether there are any sex differences in the variation of T3
+
+```{r}
+#Female samples 
+T3_data_females <- T3_data_select |> 
+  filter(Sex == 0)
+
+#Male samples 
+T3_data_males <- T3_data_select |> 
+  filter(Sex == 1)
 ```
