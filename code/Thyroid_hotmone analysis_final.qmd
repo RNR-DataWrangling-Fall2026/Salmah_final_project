@@ -14,7 +14,7 @@ library(tidyverse)
 
 ```
 
-Read in the data fpr an initial look at the issues with the data
+Read in the data for an initial look at the issues with the data
 
 ```{r}
 #reading in the data
@@ -132,4 +132,135 @@ T3_data_females <- T3_data_select |>
 #Male samples 
 T3_data_males <- T3_data_select |> 
   filter(Sex == 1)
+```
+
+The data can now be used to run generalized linear models. These analyses were not part of this class of this class but are important in understanding the variation in thyroid hormones
+
+**LINEAR MODELLING**
+
+```{r}
+library(buildmer) #used to select varaibels 
+library(lme4)# running model variables 
+library(lmerTest)
+
+#Selecting models using Buildmer
+All_mod1 <- buildmer(T3_transformed ~ cosJulianDate_z + 
+                       sinJulianDate_z + 
+                       Sex*CreaResidSt + 
+                       Sex*Age_z + 
+                       Sex*CortisolSG_z +
+                       Sex*CpepSG_z + 
+                       Sex*TempMax_z + 
+                       Sex*TempMin_z + (1|id), data = T3_data_select)
+summary(All_mod1@model)
+
+#All individuals model
+All_mod2 <- lmer(T3_transformed ~ cosJulianDate_z + sinJulianDate_z + 
+                   CreaResidSt + Age_z + CortisolSG_z + TempMax_z + CpepSG_z + 
+                   Sex + (1|id), data = T3_data_select)
+
+summary(All_mod2)
+vif(All_mod2)
+
+
+#Building female only model
+#Select model variables 
+Femalebuildmer_lmm1 <- buildmer(T3_transformed~ Age_z*Swelling + 
+                                  TempMax_z + 
+                                  TempMin_z +
+                                  CpepSG_z +
+                                  time_z +
+                                  CosJulianDate_z +
+                                  sinJulianDate_z +
+                                  CortisolSG_z +
+                                  CreaResidSt_z + (1|id), data = T3_data_female)
+
+summary(Femalebuildmer_lmm1@model)
+
+#Now the female model with swelling included
+female_lmm1 <- lmer(T3_transformed ~ CreaResidSt_z + CpepSG_z + 
+                      Age_z + Swelling + CortisolSG_z + time_z + (1|id) , data = T3_female2)
+summary(female_lmm1)
+vif(female_lmm1)
+
+#Select model
+Male_model_selection <- buildmer(T3_transformed ~ Age_z + CreaResidSt_z +
+                                   CortisolSG_z + 
+                                   CpepSG_z +
+                                   cosJulianDate_z +
+                                   sinJulianDate_z +
+                                   time_z +
+                                   TempMin_z +
+                                   TempMax_z + (1|id), data = T3_male)
+
+summary(Male_model_selection@model)
+
+
+#Male model
+Male_lmm1 <- lmer(T3_transformed ~ cosJulianDate_z + TempMax_z + 
+                    time_z + CreaResidSt_z + CortisolSG_z + (1|id), data = T3_male)
+
+
+summary(Male_lmm1)
+vif(Male_lmm1) #these also look good
+
+
+
+#restricted female model at the age maximum age 54 
+Female_restrict <- filter(T3_female2, Age < 55)
+View(Female_restrict)
+
+#remove the no value in the female restrict data set
+Female_restrict <- filter(Female_restrict, Swelling != "No Value")
+
+#Model with restricted age. There is no difference in the two models (Age does not affect the model so much )
+female_lmm2 <- lmer(T3_transformed ~ CreaResidSt_z + CpepSG_z + 
+                      Age_z + Swelling + CortisolSG_z + time_z + (1|id) , data = Female_restrict)
+summary(female_lmm2)
+
+vif(female_lmm2)#female vifs look good
+
+
+#MODEL WITH TUMESCENCE WITH THE MALE MODEL 
+#convert TUMFEM to factor 
+T3_data$FullTumAdultFem <- as.factor(T3_data$FullTumAdultFem)
+
+Male_model_withTUM <- buildmer(T3_transformed ~ Age_z + CreaResidSt_z +
+                                 CortisolSG_z + 
+                                 CpepSG_z +
+                                 cosJulianDate_z +
+                                 sinJulianDate_z +
+                                 time_z +
+                                 TempMin_z +
+                                 FullTumAdultFem +
+                                 TempMax_z + (1|id), data = T3_male)
+
+summary(Male_model_withTUM@model)
+
+#selected variables from above model
+Male_lmm2 <- lmer(T3_transformed ~ cosJulianDate_z + TempMax_z + 
+                    FullTumAdultFem + 
+                    time_z + 
+                    CreaResidSt_z + 
+                    CortisolSG_z + 
+                    sinJulianDate_z + (1|id), data = T3_male)
+
+summary(Male_lmm2)
+vif(Male_lmm2)
+
+
+```
+
+plotting some of the graphs of relationships of T3 and other variables
+
+```{r}
+#Using na_if statement to remove to replace "No value" with NA (Week 12) 
+
+T3_data_females <- T3_data_females |>
+  mutate(Swelling_score = na_if(Swelling_score, "No value"))
+  
+
+T3_data_females |> 
+ggplot(aes(x = Swelling_score, y = T3_tranformed)) +
+  geom_boxplot()
 ```
