@@ -140,6 +140,8 @@ The data can now be used to run generalized linear models. These analyses were n
 **LINEAR MODELLING**
 
 ```{r}
+#| message: false
+#| warning: false
 library(buildmer) #used to select varaibels 
 library(lme4)# running model variables 
 library(lmerTest)
