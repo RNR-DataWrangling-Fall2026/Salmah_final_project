@@ -29,6 +29,7 @@ T3_data <- T3_data |>
 #create a boxcox column in a mutate 
 #add most of the columns using mutate
 #use a for loop to standardize
+#what do i do with the notes section???
 ```
 
 ```{r}
@@ -64,13 +65,13 @@ T3_data <- T3_data |>
   mutate(Crea_BoxCox = (Crea.ug.ul^0.25)/0.25,
          Sample_SG2 = Sample_SG^2)
 
-#FITTING CREATININE CORRECTION MODEL BEFORE ADDING TO THE DATAFRAME
+#FITTING CREATININE CORRECTION MODEL BEFORE ADDING IT TO THE DATAFRAME
 Crea_lm1 <- lm(Crea_BoxCox ~ 0 + Sample_SG + Sample_SG2,
               data = T3_data)
 
 summary(Crea_lm1)
 
-#Extracting and standardizing the residuals
+#Extracting and standardizing the residuals for the creatinine variable
 T3_data <- T3_data |>
   mutate(CreaResid = resid(Crea_lm1),
          CreaResidSt = (CreaResid - mean(CreaResid))/sd(CreaResid))
@@ -97,7 +98,7 @@ T3_data <- T3_data |>
 Standardizing predictors using a for loop. To use the variables, they have to be standardized before they can be used in a model. In my previous script i did this using base and in 8 lines of code. I am using knowledge from weeks 12 and 13 to execute the code. This code also uses some regets from week 8
 
 ```{r}
-#Using a for loop to standardize predictors aall at once
+#Using a for loop to standardize predictors all at once
 names(T3_data)
 
 for (i in c("Age", "CpepSG", "CortisolSG",
@@ -258,9 +259,18 @@ summary(Male_lmm2)
 vif(Male_lmm2)
 
 
+
 ```
 
-plotting some of the graphs of relationships of T3 and other variables
+After running models, the outputs can be neatly summarized into tables that can be publishable and easier to understand using SJPlot package.
+
+```{r}
+
+```
+
+
+
+Plotting some of the graphs of relationships of T3 and other variables
 
 ```{r}
 #Using na_if statement to remove to replace "No value" with NA (Week 12) 
@@ -305,4 +315,6 @@ T3_data_males |>
     title = "Relationship between age and urinary TT3 in male chimpanzees"
   ) +
   theme_classic()
+
+
 ```
