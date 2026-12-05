@@ -27,8 +27,8 @@ T3_data <- T3_data |>
 
 #urn the no vaues in he swelling into na
 #create a boxcox column in a mutate 
-#add most of the using mutate
-#use a for loop to standarzie
+#add most of the columns using mutate
+#use a for loop to standardize
 ```
 
 ```{r}
@@ -76,7 +76,7 @@ T3_data <- T3_data |>
          CreaResidSt = (CreaResid - mean(CreaResid))/sd(CreaResid))
 ```
 
-Power transforming the T3 variable so that it can be used in a model. I use functions from package "car" and "dplyr" to power transfrom the T3 varaibek and then
+Power transforming the T3 variable so that it can be used in a model. I use functions from package "car" and "dplyr" to power transform the T3 variable and then convert my variables id, sex and presence of tumescent adult females as factors to avoid them being treated as continuous variables in the models. Tumscent females are those that are sexually receptive with large swelling. They can influence male physical competition for mating opportunities. 
 
 ```{r}
 # POWER TRANSFORM T3
@@ -108,11 +108,10 @@ for (i in c("Age", "CpepSG", "CortisolSG",
 
 T3_data
 ```
-
-Selecting the final required varaiables to use in the linear models
+I will be running generalized linear mixed models and only selected varaibles will be used. In the code chunk below, I select the final required variables to use in the linear models. 
 
 ```{r}
-#selecting the standardized variabels for the combined data
+#selecting the standardized variables for the combined data
 T3_data_select <- T3_data |> 
   select("id","Time_z", "Age.Group" , "TempMin_z","TempMax_z", 
          "Rain_mm","Sex" , "Swelling_score", "Birth_date", "Age_z", 
@@ -123,7 +122,7 @@ T3_data_select <- T3_data |>
 #separating male and female observations for different models 
 ```
 
-Filtering male from female data for separate modelling. In my data analysis, i stratify the data into male and females to explore whether there are any sex differences in the variation of T3
+ This data analysis requires that I stratify the data into male and female dataframes to explore whether there are any sex differences in the variation of T3. The se variable is coded 0 for females and 1 for males. (is it necessary to convert the sex into male and female???? ) 
 
 ```{r}
 #Female samples 
@@ -135,19 +134,24 @@ T3_data_males <- T3_data_select |>
   filter(Sex == 1)
 ```
 
-The data can now be used to run generalized linear models. These analyses were not part of this class of this class but are important in understanding the variation in thyroid hormones
+The data can now be used to run generalized mixed effects models. These analyses were not part of this class of this class but are important in understanding the variation in thyroid hormones for my thesis. 
+In this section, i used three major packages: 
+Buildmer for model selection (it helps select the variables to include in the model although you have to have scientific hypothesis to justify why).
+Lme4 contains functions for running the linear models.
+lmerTest contains function for testing significance of predictors.
 
 **LINEAR MODELLING**
 
 ```{r}
 #| message: false
 #| warning: false
-library(buildmer) #used to select varaibels 
+library(buildmer) #used to select variables 
 library(lme4)# running model variables 
 library(lmerTest)
 
 #Selecting models using Buildmer
-All_mod1 <- buildmer(T3_transformed ~ cosJulianDate_z + 
+#This first one combines both female and male chimpanzees
+All_ind_mod_selection <- buildmer(T3_transformed ~ cosJulianDate_z + 
                        sinJulianDate_z + 
                        Sex*CreaResidSt + 
                        Sex*Age_z + 
@@ -155,15 +159,15 @@ All_mod1 <- buildmer(T3_transformed ~ cosJulianDate_z +
                        Sex*CpepSG_z + 
                        Sex*TempMax_z + 
                        Sex*TempMin_z + (1|id), data = T3_data_select)
-summary(All_mod1@model)
+summary(All_ind_mod_selectio@model)
 
 #All individuals model
-All_mod2 <- lmer(T3_transformed ~ cosJulianDate_z + sinJulianDate_z + 
+All_mod1 <- lmer(T3_transformed ~ cosJulianDate_z + sinJulianDate_z + 
                    CreaResidSt + Age_z + CortisolSG_z + TempMax_z + CpepSG_z + 
                    Sex + (1|id), data = T3_data_select)
 
-summary(All_mod2)
-vif(All_mod2)
+summary(All_mod1) #summarizing model output
+vif(All_mod1)
 
 
 #Building female only model
