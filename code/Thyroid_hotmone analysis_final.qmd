@@ -44,7 +44,7 @@ T3_data <- T3_data |>
          "Birth_date"= Birthdate,
          "Full_Tumescent_female" = FullTumAdultFem)
 
-#Converting date columns into date and birthdate into date objects and adding Sin and Cos Julina dates 
+#Converting date columns into date and birthdate into date objects and adding Sine and Cosine of Julian dates 
  T3_data <- T3_data |> 
   mutate(collection_date = mdy(collection_date),
          Birth_date = mdy(Birth_date)) |> 
@@ -77,14 +77,14 @@ T3_data <- T3_data |>
          CreaResidSt = (CreaResid - mean(CreaResid))/sd(CreaResid))
 ```
 
-Power transforming the T3 variable so that it can be used in a model. I use functions from package "car" and "dplyr" to power transform the T3 variable and then convert my variables id, sex and presence of tumescent adult females as factors to avoid them being treated as continuous variables in the models. Tumscent females are those that are sexually receptive with large swelling. They can influence male physical competition for mating opportunities. 
+Power transforming the T3 variable so that it can be used in a model. I use functions from package "car" and "dplyr" to power transform the T3 variable and then convert my variables id, sex and presence of tumescent adult females as factors to avoid them being treated as continuous variables in the models. Tumscent females are those that are sexually receptive with large swelling. They can influence male physical competition for mating opportunities.
 
 ```{r}
-# POWER TRANSFORM T3
-
+library("car")
+# POWER TRANSFORM T3 column
 powerTransform(T3_data$T3SG, family = "bcPower")
 
-# Estimated Box-Cox power = -0.1332956
+# Estimated Box-Cox power = -0.1332956 and use it trasnform the T3 variable
 
 
 # Converting id and sex to factors and transforming T3
@@ -95,7 +95,7 @@ T3_data <- T3_data |>
          T3_transformed = (T3SG^-0.1332956)/-0.1332956)
 ```
 
-Standardizing predictors using a for loop. To use the variables, they have to be standardized before they can be used in a model. In my previous script i did this using base and in 8 lines of code. I am using knowledge from weeks 12 and 13 to execute the code. This code also uses some regets from week 8
+Standardizing predictors using a for loop. To use the variables, they have to be standardized before they can be used in a model. In my previous script i did this using base and in 8 lines of code. I am using knowledge from weeks 12 and 13 to execute the code.
 
 ```{r}
 #Using a for loop to standardize predictors all at once
@@ -109,7 +109,8 @@ for (i in c("Age", "CpepSG", "CortisolSG",
 
 T3_data
 ```
-I will be running generalized linear mixed models and only selected varaibles will be used. In the code chunk below, I select the final required variables to use in the linear models. 
+
+I will be running generalized linear mixed models and only selected variables will be used. In the code chunk below, I select the final required variables to use in the linear models.
 
 ```{r}
 #selecting the standardized variables for the combined data
@@ -119,11 +120,11 @@ T3_data_select <- T3_data |>
          "T3_transformed", "CpepSG_z","CortisolSG_z", "cosJulianDate_z",
          "sinJulianDate_z", "Swelling_score","Full_Tumescent_female", "CreaResidSt")
 
-
+T3_data_select
 #separating male and female observations for different models 
 ```
 
- This data analysis requires that I stratify the data into male and female dataframes to explore whether there are any sex differences in the variation of T3. The se variable is coded 0 for females and 1 for males. (is it necessary to convert the sex into male and female???? ) 
+This data analysis requires that I stratify the data into male and female dataframes to explore whether there are any sex differences in the variation of T3. The sex variable is coded 0 for females and 1 for males. (is it necessary to convert the sex into male and female (F/M)???? )
 
 ```{r}
 #Female samples 
@@ -135,11 +136,7 @@ T3_data_males <- T3_data_select |>
   filter(Sex == 1)
 ```
 
-The data can now be used to run generalized mixed effects models. These analyses were not part of this class of this class but are important in understanding the variation in thyroid hormones for my thesis. 
-In this section, i used three major packages: 
-Buildmer for model selection (it helps select the variables to include in the model although you have to have scientific hypothesis to justify why).
-Lme4 contains functions for running the linear models.
-lmerTest contains function for testing significance of predictors.
+The data can now be used to run generalized mixed effects models. These analyses were not part of this class of this class but are important in understanding the variation in thyroid hormones for my thesis. In this section, i used three major packages: Buildmer for model selection (it helps select the variables to include in the model although you have to have scientific hypothesis to justify why). Lme4 contains functions for running the linear models. lmerTest contains function for testing significance of predictors.
 
 **LINEAR MODELLING**
 
@@ -149,9 +146,10 @@ lmerTest contains function for testing significance of predictors.
 library(buildmer) #used to select variables 
 library(lme4)# running model variables 
 library(lmerTest)
+T3_data_females
 
 #Selecting models using Buildmer
-#This first one combines both female and male chimpanzees
+#This first model combines both female and male chimpanzees
 All_ind_mod_selection <- buildmer(T3_transformed ~ cosJulianDate_z + 
                        sinJulianDate_z + 
                        Sex*CreaResidSt + 
@@ -160,9 +158,9 @@ All_ind_mod_selection <- buildmer(T3_transformed ~ cosJulianDate_z +
                        Sex*CpepSG_z + 
                        Sex*TempMax_z + 
                        Sex*TempMin_z + (1|id), data = T3_data_select)
-summary(All_ind_mod_selectio@model)
+summary(All_ind_mod_selectio@model) #this code provides the output and selcted variables from builder
 
-#All individuals model
+#All individuals model (using varaibles selcted by buildmer)
 All_mod1 <- lmer(T3_transformed ~ cosJulianDate_z + sinJulianDate_z + 
                    CreaResidSt + Age_z + CortisolSG_z + TempMax_z + CpepSG_z + 
                    Sex + (1|id), data = T3_data_select)
@@ -173,22 +171,26 @@ vif(All_mod1)
 
 #Building female only model
 #Select model variables 
-Femalebuildmer_lmm1 <- buildmer(T3_transformed~ Age_z*Swelling_score + 
+Female_buildmer_lmm1 <- buildmer(T3_transformed~ Age_z*Swelling_score + 
                                   TempMax_z + 
                                   TempMin_z +
                                   CpepSG_z +
-                                  time_z +
+                                  Time_z +
                                   CosJulianDate_z +
                                   sinJulianDate_z +
                                   CortisolSG_z +
                                   CreaResidSt + (1|id), data = T3_data_females)
 
-summary(Femalebuildmer_lmm1@model)
+summary(Female_buildmer_lmm1@model)
 
 #Now the female model with swelling_score inlcuded included
-female_lmm1 <- lmer(T3_transformed ~ CreaResidSt + CpepSG_z + 
-                    Age_z + Swelling_score + CortisolSG_z + time_z + (1|id), 
-                    data = T3_data_females)
+female_lmm1 <- lmer(T3_transformed ~ CreaResidSt + 
+                      CpepSG_z + 
+                      Age_z + 
+                      Swelling_score + 
+                      CortisolSG_z + 
+                      Time_z + (1|id), 
+                      data = T3_data_females)
 summary(female_lmm1)
 vif(female_lmm1)
 
@@ -265,15 +267,28 @@ vif(Male_lmm2)
 After running models, the outputs can be neatly summarized into tables that can be publishable and easier to understand using SJPlot package.
 
 ```{r}
+library(sjPlot) 
 
+tab_model(All_ind_mod_selection, female_lmm1, female_lmm2,
+          Male_lmm1, Male_lmm2,
+          dv.labels = c(
+            "All individuals",
+            "Female Model 1",
+            "Female Model 2",
+            "Male Model 1",
+            "Male Model 2"), 
+          show.re.var = FALSE,
+          show.icc = FALSE,
+          show.se = TRUE,
+          file = "Female_lmm1_table.html")
+
+#save file in a plots folder
 ```
 
-
-
-Plotting some of the graphs of relationships of T3 and other variables
+Plotting some of the relationships of T3 with selected variables
 
 ```{r}
-#Using na_if statement to remove to replace "No value" with NA (Week 12) 
+#Using if_else statement to remove to replace "No value" with NA (Week 12) 
 
 T3_data_females <- T3_data_females |>
   mutate(Swelling_score = if_else(
@@ -281,7 +296,7 @@ T3_data_females <- T3_data_females |>
       NA_character_,
       Swelling_score))
 
-#Plotting trh relationship between sweeling score and T3
+#Plotting the relationship between swelling score and T3
 T3_data_females |>
   filter(!is.na(Swelling_score)) |> 
   ggplot(aes(x = Swelling_score, y = T3_transformed)) +
@@ -316,5 +331,7 @@ T3_data_males |>
   ) +
   theme_classic()
 
+
+#use ggsave to save plots in the plots subfolder
 
 ```
