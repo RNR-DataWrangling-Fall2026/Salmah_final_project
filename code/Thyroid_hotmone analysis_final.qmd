@@ -146,6 +146,7 @@ The data can now be used to run generalized mixed effects models. These analyses
 library(buildmer) #used to select variables 
 library(lme4)# running model variables 
 library(lmerTest)
+
 T3_data_females
 
 #Selecting models using Buildmer
@@ -158,7 +159,8 @@ All_ind_mod_selection <- buildmer(T3_transformed ~ cosJulianDate_z +
                        Sex*CpepSG_z + 
                        Sex*TempMax_z + 
                        Sex*TempMin_z + (1|id), data = T3_data_select)
-summary(All_ind_mod_selectio@model) #this code provides the output and selcted variables from builder
+
+summary(All_ind_mod_selection@model) #this code provides the output and selcted variables from builder
 
 #All individuals model (using varaibles selcted by buildmer)
 All_mod1 <- lmer(T3_transformed ~ cosJulianDate_z + sinJulianDate_z + 
@@ -201,7 +203,7 @@ Male_model_selection <- buildmer(T3_transformed ~ Age_z + CreaResidSt +
                                    CpepSG_z +
                                    cosJulianDate_z +
                                    sinJulianDate_z +
-                                   time_z +
+                                   Time_z +
                                    TempMin_z +
                                    TempMax_z + (1|id), data = T3_data_males)
 
@@ -210,7 +212,7 @@ summary(Male_model_selection@model)
 
 #Male model 1
 Male_lmm1 <- lmer(T3_transformed ~ cosJulianDate_z + TempMax_z + 
-                  time_z + CreaResidSt + CortisolSG_z + (1|id), 
+                  Time_z + CreaResidSt + CortisolSG_z + (1|id), 
                   data = T3_data_males)
 
 
@@ -221,18 +223,15 @@ vif(Male_lmm1) #these VIFS are in agood range
 
 #restricted female model at the age maximum age 55 
 Female_restrict <- T3_data_females |> 
-  filter(T3_data_females, Age < 55)
+  filter(Age_z < 55)
+Female_restrict
 
-View(Female_restrict)
-
-
-#Model with restricted age. There is no difference in the two models (Age does not affect the model so much )
-female_lmm2 <- lmer(T3_transformed ~ CreaResidSt_z + CpepSG_z + 
-                    Age_z + Swelling_score + CortisolSG_z + time_z + (1|id), 
+#Model with restricted age. There is no difference in the two models (Age does not affect the model so much)
+female_lmm2 <- lmer(T3_transformed ~ CreaResidSt + CpepSG_z + 
+                    Age_z + Swelling_score + CortisolSG_z + Time_z + (1|id), 
                     data = Female_restrict)
+
 summary(female_lmm2)
-
-
 vif(female_lmm2)#female vifs look good
 
 
@@ -242,7 +241,7 @@ Male_model_withTUM <- buildmer(T3_transformed ~ Age_z + CreaResidSt +
                                  CpepSG_z +
                                  cosJulianDate_z +
                                  sinJulianDate_z +
-                                 time_z +
+                                 Time_z +
                                  TempMin_z +
                                  Full_Tumescent_female +
                                  TempMax_z + (1|id), data = T3_data_males)
@@ -252,7 +251,7 @@ summary(Male_model_withTUM@model)
 #selected variables from above model
 Male_lmm2 <- lmer(T3_transformed ~ cosJulianDate_z + TempMax_z + 
                     Full_Tumescent_female + 
-                    time_z + 
+                    Time_z + 
                     CreaResidSt + 
                     CortisolSG_z + 
                     sinJulianDate_z + (1|id), data = T3_data_males)
@@ -269,7 +268,7 @@ After running models, the outputs can be neatly summarized into tables that can 
 ```{r}
 library(sjPlot) 
 
-tab_model(All_ind_mod_selection, female_lmm1, female_lmm2,
+tab_model(All_mod1, female_lmm1, female_lmm2,
           Male_lmm1, Male_lmm2,
           dv.labels = c(
             "All individuals",
@@ -295,6 +294,7 @@ T3_data_females <- T3_data_females |>
       Swelling_score == "No Value",
       NA_character_,
       Swelling_score))
+
 
 #Plotting the relationship between swelling score and T3
 T3_data_females |>
@@ -323,7 +323,7 @@ T3_data_females |>
 T3_data_males |> 
   ggplot(aes(x = Age_z, y = T3_transformed)) +
   geom_point() +
-  geom_smooth(method = "loess", size = 1.2, color = "red") +
+  geom_smooth(method = "lm", size = 1.2, color = "red") +
   labs(
     x = "Standardized age (z-score)",
     y = "Transformed urinary TT3 concentration",
