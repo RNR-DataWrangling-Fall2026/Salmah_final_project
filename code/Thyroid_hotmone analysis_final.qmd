@@ -27,15 +27,18 @@ Tasks to complete with the data
 
 - Separating the female and male data into diffrent data frames
 
-- 
+- Creating scatter plots and boxplots of selected varaibels
 
-- 
+- Saving plots in the appropriate folder
 
 Loading the necessary packages
 
 ```{r}
 library(tidyverse)
-
+library("car")
+library(buildmer) #used to select variables 
+library(lme4)# running model variables 
+library(lmerTest) #running model diagnostics
 ```
 
 Read in the data for an initial look at the issues with the data
@@ -51,6 +54,8 @@ T3_data <- T3_data |>
 
 #
 ```
+
+Renaming variables and converting the date column into a date object (weeks 3, 6 & 7).
 
 ```{r}
 #Renaming the variables in the data frame
@@ -73,10 +78,17 @@ T3_data <- T3_data |>
     cosJulianDate = cos((JulianDate/365.25)*2*pi)) #FUNCTION 
 
 
-
+#writing the function to create julian date variables 
+ #Convert_Julian_date <- function(Birth_date){
+   #Julian_date <- JulianDate/365.25)*2*pi
+ # print(Julian_date)  
+# }
+ 
+ 
+#
 ```
 
-Calculating and standardazing the creatinine variables
+Calculating and standardazing the creatinine variables using variables funcstion from weeks 6 and
 
 ```{r}
 #filtering the creatinine values that are less that 0.01 and adding a boxcoz tranformed column to the data frame
@@ -100,7 +112,7 @@ T3_data <- T3_data |>
 Power transforming the T3 variable so that it can be used in a model. I use functions from package "car" and "dplyr" to power transform the T3 variable and then convert my variables id, sex and presence of tumescent adult females as factors to avoid them being treated as continuous variables in the models. Tumscent females are those that are sexually receptive with large swellings. They can influence male physical competition for mating opportunities.
 
 ```{r}
-library("car")
+
 # POWER TRANSFORM T3 column
 powerTransform(T3_data$T3SG, family = "bcPower")
 
@@ -115,7 +127,7 @@ T3_data <- T3_data |>
          T3_transformed = (T3SG^-0.1332956)/-0.1332956)
 ```
 
-Standardizing predictors using a for loop. To use the variables, they have to be standardized before they can be used in a model. In my previous script i did this using base and in 8 lines of code. I am using knowledge from weeks 12 and 13 to execute the code.
+Standardizing predictors using a for loop. To use the variables, they have to be standardized before they can be used in a model. In my previous script i did this using base r and in 8 lines of code. I am using knowledge from weeks 12 and 13 to execute the code.
 
 ```{r}
 #Using a for loop to standardize predictors all at once
@@ -163,9 +175,7 @@ The data can now be used to run generalized mixed effects models. These analyses
 ```{r}
 #| message: false
 #| warning: false
-library(buildmer) #used to select variables 
-library(lme4)# running model variables 
-library(lmerTest)
+
 
 T3_data_females
 
@@ -285,7 +295,7 @@ vif(Male_lmm2)
 
 ## Summarizing model results
 
-After running models, the outputs can be neatly summarized into tables that can be publishable and easier to understand using the sjPlot package.
+After running models, the outputs can be neatly summarized into tables that can be publishable and easier to understand using the sjPlot package. This wasn't covered in class but useful for visualization of model results.
 
 ```{r}
 library(sjPlot) 
@@ -306,7 +316,7 @@ tab_model(All_mod1, female_lmm1, female_lmm2,
 #save file in a plots folder
 ```
 
-Plotting some of the relationships of T3 with selected variables
+Plotting some of the relationships of T3 with selected variables using ggplot (week 5 data visualization)
 
 ```{r}
 #Using if_else statement to remove to replace "No value" with NA (Week 12) 
@@ -327,6 +337,8 @@ T3_data_females |>
        y = "Transformed T3",
        title = "T3 levels across female with diffrent swelling scores") +
   theme_classic()
+
+ggsave()
 
 #plotting the relationship between age and T3 in females
 
