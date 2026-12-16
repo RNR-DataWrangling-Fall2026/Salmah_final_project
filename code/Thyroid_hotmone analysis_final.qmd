@@ -5,7 +5,31 @@ format: html
 editor: visual
 ---
 
-## This document contains all the Thyroid Hormone analysis for th rest of the semester
+## This document contains all the Thyroid Hormone analysis for my final project. 
+
+The data I am using in this project contains assays of thyroid hormones along with other biomarkers (C-peptide, Cortisol, creatinine) of chimpanzees in the Ngogo community, in Uganda. This data also contains demographic and environmental varaibles that can help explain the variation of thyroid hormones in these chimpanzees. My project explores the natural variation of Thyroid hormones (Triiodothyronine, T3) in wild ranging chimpanzees using mixed effects models.
+
+Tasks to complete with the data
+
+- Import the data into the document
+
+- Rename the variables with clear intuitive names
+
+- Convert the date items into date objects to use in the analyses
+
+- Adding Julian date variables
+
+- Adding columns to the data mostly using mutate()
+
+- Standardizing variables
+
+- Creating a table with only the variables to be used in the models and creating plots
+
+- Separating the female and male data into diffrent data frames
+
+- 
+
+- 
 
 Loading the necessary packages
 
@@ -25,11 +49,7 @@ view(T3_data)
 T3_data <- T3_data |> 
   as_tibble()
 
-#urn the no vaues in he swelling into na
-#create a boxcox column in a mutate 
-#add most of the columns using mutate
-#use a for loop to standardize
-#what do i do with the notes section???
+#
 ```
 
 ```{r}
@@ -56,7 +76,7 @@ T3_data <- T3_data |>
 
 ```
 
-Calculating and standardazing the creatinine variables with
+Calculating and standardazing the creatinine variables
 
 ```{r}
 #filtering the creatinine values that are less that 0.01 and adding a boxcoz tranformed column to the data frame
@@ -77,7 +97,7 @@ T3_data <- T3_data |>
          CreaResidSt = (CreaResid - mean(CreaResid))/sd(CreaResid))
 ```
 
-Power transforming the T3 variable so that it can be used in a model. I use functions from package "car" and "dplyr" to power transform the T3 variable and then convert my variables id, sex and presence of tumescent adult females as factors to avoid them being treated as continuous variables in the models. Tumscent females are those that are sexually receptive with large swelling. They can influence male physical competition for mating opportunities.
+Power transforming the T3 variable so that it can be used in a model. I use functions from package "car" and "dplyr" to power transform the T3 variable and then convert my variables id, sex and presence of tumescent adult females as factors to avoid them being treated as continuous variables in the models. Tumscent females are those that are sexually receptive with large swellings. They can influence male physical competition for mating opportunities.
 
 ```{r}
 library("car")
@@ -313,13 +333,14 @@ T3_data_females |>
 T3_data_females |> 
   ggplot(aes(x = Age_z, y = T3_transformed)) +
   geom_point() +
-  geom_smooth(method = "loess", size = 1.2, color = "red") +
+  geom_smooth(method = "lm", size = 1.2, color = "red") +
   labs(
     x = "Standardized age (z-score)",
     y = "Transformed urinary TT3 concentration",
     title = "Relationship between age and urinary TT3 in female chimpanzees"
   ) +
   theme_classic()
++ scale_y_log10()
 
 #Male Plot
 T3_data_males |> 
@@ -334,8 +355,13 @@ T3_data_males |>
   theme_classic()
 
 
+
 #use ggsave to save plots in the plots subfolder
 
 ```
 
 # making model plots
+
+```{r}
+
+```
