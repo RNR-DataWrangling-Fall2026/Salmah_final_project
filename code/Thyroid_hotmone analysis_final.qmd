@@ -5,7 +5,7 @@ format: html
 editor: visual
 ---
 
-## This document contains all the Thyroid Hormone analysis for my final project. 
+## This document contains all the Thyroid Hormone analysis for my final project.
 
 The data I am using in this project contains assays of thyroid hormones along with other biomarkers (C-peptide, Cortisol, creatinine) of chimpanzees in the Ngogo community, in Uganda. This data also contains demographic and environmental varaibles that can help explain the variation of thyroid hormones in these chimpanzees. My project explores the natural variation of Thyroid hormones (Triiodothyronine, T3) in wild ranging chimpanzees using mixed effects models.
 
@@ -329,7 +329,7 @@ T3_data_females <- T3_data_females |>
 
 
 #Plotting the relationship between swelling score and T3
-T3_data_females |>
+T3_with_swellings <- T3_data_females |>
   filter(!is.na(Swelling_score)) |> 
   ggplot(aes(x = Swelling_score, y = T3_transformed)) +
   geom_boxplot() +
@@ -338,11 +338,12 @@ T3_data_females |>
        title = "T3 levels across female with diffrent swelling scores") +
   theme_classic()
 
-ggsave()
+ggsave("../plots/Swelling_with_T3.png", plot = T3_with_swellings)
+
 
 #plotting the relationship between age and T3 in females
 
-T3_data_females |> 
+T3_with_age_f <- T3_data_females |> 
   ggplot(aes(x = Age_z, y = T3_transformed)) +
   geom_point() +
   geom_smooth(method = "lm", size = 1.2, color = "red") +
@@ -352,10 +353,13 @@ T3_data_females |>
     title = "Relationship between age and urinary TT3 in female chimpanzees"
   ) +
   theme_classic()
-+ scale_y_log10()
+
+#saving plots
+ggsave("../plots/T3_with_age_females.png", plot = T3_with_age_f)
+
 
 #Male Plot
-T3_data_males |> 
+T3_with_age_m <- T3_data_males |> 
   ggplot(aes(x = Age_z, y = T3_transformed)) +
   geom_point() +
   geom_smooth(method = "lm", size = 1.2, color = "red") +
@@ -367,13 +371,9 @@ T3_data_males |>
   theme_classic()
 
 
-
 #use ggsave to save plots in the plots subfolder
+ggsave("../plots/T3_with_age_males.png", plot = T3_with_age_m)
 
-```
 
-# making model plots
-
-```{r}
 
 ```
