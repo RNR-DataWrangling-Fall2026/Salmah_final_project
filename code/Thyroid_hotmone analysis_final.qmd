@@ -50,7 +50,7 @@ T3_data <- T3_data |>
          Birth_date = mdy(Birth_date)) |> 
   mutate(JulianDate = as.numeric(format(collection_date, "%j")),
     sinJulianDate = sin((JulianDate/365.25)*2*pi),
-    cosJulianDate = cos((JulianDate/365.25)*2*pi))
+    cosJulianDate = cos((JulianDate/365.25)*2*pi)) #FUNCTION 
 
 
 
@@ -263,7 +263,9 @@ vif(Male_lmm2)
 
 ```
 
-After running models, the outputs can be neatly summarized into tables that can be publishable and easier to understand using SJPlot package.
+## Summarizing model results
+
+After running models, the outputs can be neatly summarized into tables that can be publishable and easier to understand using the sjPlot package.
 
 ```{r}
 library(sjPlot) 
@@ -335,3 +337,5 @@ T3_data_males |>
 #use ggsave to save plots in the plots subfolder
 
 ```
+
+# making model plots
