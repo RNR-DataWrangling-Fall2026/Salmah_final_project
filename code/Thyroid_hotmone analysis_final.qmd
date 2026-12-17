@@ -1,7 +1,7 @@
 ---
 title: "Thyroid hormone analysis"
 author: "Salmah"
-format: html
+format: gfm
 editor: visual
 ---
 
@@ -9,7 +9,7 @@ editor: visual
 
 The data I am using in this project contains assays of thyroid hormones along with other biomarkers (C-peptide, Cortisol, creatinine) of chimpanzees in the Ngogo community, in Uganda. This data also contains demographic and environmental varaibles that can help explain the variation of thyroid hormones in these chimpanzees. My project explores the natural variation of Thyroid hormones (Triiodothyronine, T3) in wild ranging chimpanzees using mixed effects models.
 
-Tasks to complete with the data
+Tasks to complete with the data (week 8)
 
 - Import the data into the document
 
@@ -25,9 +25,9 @@ Tasks to complete with the data
 
 - Creating a table with only the variables to be used in the models and creating plots
 
-- Separating the female and male data into diffrent data frames
+- Separating the female and male data into different data frames
 
-- Creating scatter plots and boxplots of selected varaibels
+- Creating scatter plots and boxplots of selected varaibles
 
 - Saving plots in the appropriate folder
 
@@ -41,7 +41,7 @@ library(lme4)# running model variables
 library(lmerTest) #running model diagnostics
 ```
 
-Read in the data for an initial look at the issues with the data
+Read in the data for an initial look at the issues with the data using a reproducible/ relative file path (week 3 and 9)
 
 ```{r}
 #reading in the data
@@ -77,7 +77,9 @@ T3_data <- T3_data |>
     sinJulianDate = sin((JulianDate/365.25)*2*pi),
     cosJulianDate = cos((JulianDate/365.25)*2*pi)) #FUNCTION 
 
-
+#making a julian date function
+ 
+ 
 #writing the function to create julian date variables 
  #Convert_Julian_date <- function(Birth_date){
    #Julian_date <- JulianDate/365.25)*2*pi
@@ -88,7 +90,7 @@ T3_data <- T3_data |>
 #
 ```
 
-Calculating and standardazing the creatinine variables using variables funcstion from weeks 6 and
+Calculating and standardizing the creatinine variables using function from weeks 3
 
 ```{r}
 #filtering the creatinine values that are less that 0.01 and adding a boxcoz tranformed column to the data frame
@@ -109,7 +111,7 @@ T3_data <- T3_data |>
          CreaResidSt = (CreaResid - mean(CreaResid))/sd(CreaResid))
 ```
 
-Power transforming the T3 variable so that it can be used in a model. I use functions from package "car" and "dplyr" to power transform the T3 variable and then convert my variables id, sex and presence of tumescent adult females as factors to avoid them being treated as continuous variables in the models. Tumscent females are those that are sexually receptive with large swellings. They can influence male physical competition for mating opportunities.
+Power transforming the T3 variable so that it can be used in a model. I use functions from package "car" and "dplyr" to power transform the T3 variable and then convert my variables id, sex and presence of tumescent adult females as factors to avoid them being treated as continuous variables in the models. Tumscent females are those that are sexually receptive with large swellings. They can influence male physical competition for mating opportunities. (week 3)
 
 ```{r}
 
@@ -127,7 +129,7 @@ T3_data <- T3_data |>
          T3_transformed = (T3SG^-0.1332956)/-0.1332956)
 ```
 
-Standardizing predictors using a for loop. To use the variables, they have to be standardized before they can be used in a model. In my previous script i did this using base r and in 8 lines of code. I am using knowledge from weeks 12 and 13 to execute the code.
+Standardizing predictors using a for loop. To use the variables, they have to be standardized before they can be used in a model. In my previous script i did this using base r and in 8 lines of code. I am using knowledge from week 13 to execute the code.
 
 ```{r}
 #Using a for loop to standardize predictors all at once
@@ -156,7 +158,7 @@ T3_data_select
 #separating male and female observations for different models 
 ```
 
-This data analysis requires that I stratify the data into male and female dataframes to explore whether there are any sex differences in the variation of T3. The sex variable is coded 0 for females and 1 for males. (is it necessary to convert the sex into male and female (F/M)???? )
+This data analysis requires that I stratify the data into male and female dataframes to explore whether there are any sex differences in the variation of T3. The sex variable is coded 0 for females and 1 for males.
 
 ```{r}
 #Female samples 
@@ -168,16 +170,13 @@ T3_data_males <- T3_data_select |>
   filter(Sex == 1)
 ```
 
-The data can now be used to run generalized mixed effects models. These analyses were not part of this class of this class but are important in understanding the variation in thyroid hormones for my thesis. In this section, i used three major packages: Buildmer for model selection (it helps select the variables to include in the model although you have to have scientific hypothesis to justify why). Lme4 contains functions for running the linear models. lmerTest contains function for testing significance of predictors.
+The data can now be used to run generalized mixed effects models. These analyses were not part of this class of this class but are important in understanding the variation in thyroid hormones for my thesis. In this section, i used three major packages: Buildmer for model selection (selecting the variables to include in the model although you have to have scientific hypothesis to justify why). Lme4 contains functions for running the linear models. lmerTest contains function for testing significance of predictors.
 
 **LINEAR MODELLING**
 
 ```{r}
 #| message: false
 #| warning: false
-
-
-T3_data_females
 
 #Selecting models using Buildmer
 #This first model combines both female and male chimpanzees
@@ -316,7 +315,7 @@ tab_model(All_mod1, female_lmm1, female_lmm2,
 #save file in a plots folder
 ```
 
-Plotting some of the relationships of T3 with selected variables using ggplot (week 5 data visualization)
+Plotting some of the relationships of T3 with selected variables using ggplot (week 5 data visualization and )
 
 ```{r}
 #Using if_else statement to remove to replace "No value" with NA (Week 12) 
